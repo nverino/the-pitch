@@ -18,8 +18,8 @@ import AllGames from './pages/AllGames';
 import { FirebaseProvider, useFirebase } from './context/FirebaseContext';
 import { Settings, Share2, X } from 'lucide-react';
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useFirebase();
+function ProtectedRoute({ children, guestAllowed = false }: { children: React.ReactNode; guestAllowed?: boolean }) {
+  const { user, isGuest, loading } = useFirebase();
 
   if (loading) {
     return (
@@ -31,6 +31,10 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (!user) {
     return <Navigate to="/login" />;
+  }
+
+  if (isGuest && !guestAllowed) {
+    return <Navigate to="/" />;
   }
 
   return <>{children}</>;
@@ -48,22 +52,22 @@ function AppContent() {
         </ProtectedRoute>
       } />
       <Route path="/all-games" element={
-        <ProtectedRoute>
+        <ProtectedRoute guestAllowed>
           <Layout title="Todos los Partidos">
             <AllGames />
           </Layout>
         </ProtectedRoute>
       } />
       <Route path="/" element={
-        <ProtectedRoute>
+        <ProtectedRoute guestAllowed>
           <Layout>
             <Dashboard />
           </Layout>
         </ProtectedRoute>
       } />
-      
+
       <Route path="/games" element={
-        <ProtectedRoute>
+        <ProtectedRoute guestAllowed>
           <Layout title="Game Stats" rightAction={
             <button className="text-on-surface-variant hover:bg-surface-container p-2 rounded-lg active:scale-95 transition-all">
               <Share2 className="w-6 h-6" />
@@ -73,7 +77,7 @@ function AppContent() {
           </Layout>
         </ProtectedRoute>
       } />
-      
+
       <Route path="/groups" element={
         <ProtectedRoute>
           <Layout title="Community Hub">
@@ -81,7 +85,7 @@ function AppContent() {
           </Layout>
         </ProtectedRoute>
       } />
-      
+
       <Route path="/group/:id/rankings" element={
         <ProtectedRoute>
           <Layout title="Group Rankings" rightAction={
@@ -96,12 +100,12 @@ function AppContent() {
 
       <Route path="/create-game" element={
         <ProtectedRoute>
-          <Layout 
-            title="Partido" 
-            showBack 
+          <Layout
+            title="Partido"
+            showBack
             onBack={() => navigate(-1)}
             rightAction={
-              <button 
+              <button
                 onClick={() => navigate(-1)}
                 className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface-variant"
               >
@@ -115,22 +119,14 @@ function AppContent() {
       } />
 
       <Route path="/game/:id" element={
-        <ProtectedRoute>
-          <Layout 
-            title="The Pitch" 
-            showBack 
+        <ProtectedRoute guestAllowed>
+          <Layout
+            title="The Pitch"
+            showBack
             onBack={() => navigate(-1)}
             rightAction={
               <div className="flex items-center gap-3">
                 <Share2 className="w-6 h-6 text-on-surface-variant cursor-pointer" />
-                <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-primary-container">
-                  <img 
-                    src="https://i.pravatar.cc/150?u=me" 
-                    alt="Me" 
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
               </div>
             }
           >

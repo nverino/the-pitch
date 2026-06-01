@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth, onAuthStateChanged, User, signInWithPopup, googleProvider, signOut, db, doc, setDoc, getDoc } from '../firebase';
+import { auth, onAuthStateChanged, User, signInWithPopup, signInAnonymously, googleProvider, signOut, db, doc, setDoc, getDoc } from '../firebase';
 
 interface FirebaseContextType {
   user: User | null;
+  isGuest: boolean;
   loading: boolean;
   login: () => Promise<void>;
+  loginAsGuest: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -16,11 +18,11 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        // Ensure user profile exists in Firestore
+      if (currentUser && !currentUser.isAnonymous) {
+        // Ensure user profile exists in Firestore for real users
         const userRef = doc(db, 'users', currentUser.uid);
         const userDoc = await getDoc(userRef);
-        
+
         if (!userDoc.exists()) {
           await setDoc(userRef, {
             uid: currentUser.uid,
@@ -46,6 +48,14 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const loginAsGuest = async () => {
+    try {
+      await signInAnonymously(auth);
+    } catch (error) {
+      console.error('Guest login failed:', error);
+    }
+  };
+
   const logout = async () => {
     try {
       await signOut(auth);
@@ -55,7 +65,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <FirebaseContext.Provider value={{ user, loading, login, logout }}>
+    <FirebaseContext.Provider value={{ user, isGuest: !!user?.isAnonymous, loading, login, loginAsGuest, logout }}>
       {children}
     </FirebaseContext.Provider>
   );

@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, User } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged, User } from 'firebase/auth';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, query, where, onSnapshot, getDocFromServer, orderBy, limit } from 'firebase/firestore';
 
 // Import the Firebase configuration
@@ -78,9 +78,10 @@ async function testConnection() {
 }
 testConnection();
 
-export { 
-  signInWithPopup, 
-  signOut, 
+export {
+  signInWithPopup,
+  signInAnonymously,
+  signOut,
   onAuthStateChanged, 
   collection, 
   doc, 
